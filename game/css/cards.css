@@ -1,0 +1,520 @@
+/* DEAD FREQUENCY — cards: collectible dark-fantasy plates. Obsidian stock,
+   etched rarity frames (common slate / uncommon teal / rare violet /
+   legendary antique gold, double-ruled), a machined cost dial, a band
+   indicator strip, cinematic art window, high-contrast rules text.
+   Card size is driven by --cw (width) + font-size on the card element;
+   inner sizes use em so one markup scales across hand / reward / deck grid. */
+
+.card {
+  --cw: 152px;
+  --band: var(--band-mid);
+  --band-soft: rgba(111, 185, 201, 0.14);
+  --band-deep: #12242e;
+  --rarity: #93a0b8;
+  position: relative;
+  width: var(--cw);
+  height: calc(var(--cw) * 1.42);
+  flex: 0 0 auto;
+  border-radius: 7px;
+  padding: 0.62em 0.62em 0.6em;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  background:
+    /* band indicator strip along the top edge */
+    linear-gradient(90deg, transparent, var(--band) 18%, var(--band) 82%, transparent)
+      top / 100% 3px no-repeat,
+    /* faint etched diamond lattice in the stock */
+    repeating-linear-gradient(45deg, rgba(233, 228, 216, 0.016) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(233, 228, 216, 0.016) 0 1px, transparent 1px 9px),
+    linear-gradient(172deg, var(--band-soft), rgba(10, 14, 28, 0.25) 38%, rgba(5, 6, 10, 0.55)),
+    linear-gradient(180deg, #151b31, #0a0e1c 58%, #06070e);
+  border: 1px solid color-mix(in srgb, var(--band) 62%, #2a3350);
+  box-shadow:
+    0 0 0 1px rgba(5, 6, 10, 0.95),
+    0 16px 34px rgba(0, 0, 0, 0.68),
+    inset 0 1px 0 rgba(233, 228, 216, 0.09),
+    inset 0 0 34px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s cubic-bezier(0.2, 1.05, 0.35, 1), box-shadow 0.2s ease,
+    border-color 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+/* Slow foil sheen — a passing light, never a neon sweep */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(112deg, transparent 34%, rgba(233, 228, 216, 0.07) 48%, transparent 62%);
+  background-size: 280% 100%;
+  background-position: 130% 0;
+  transition: background-position 0.9s ease;
+}
+.card:hover::before { background-position: -70% 0; }
+/* Inner etched rule — its colour/weight carries the rarity */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 5px;
+  border: 1px solid rgba(147, 160, 184, 0.28);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.card.band-low  { --band: var(--band-low);  --band-soft: rgba(85, 191, 166, 0.13);  --band-deep: #0f2a24; }
+.card.band-mid  { --band: var(--band-mid);  --band-soft: rgba(111, 185, 201, 0.13); --band-deep: #12242e; }
+.card.band-high { --band: var(--band-high); --band-soft: rgba(192, 106, 138, 0.14); --band-deep: #2c1622; }
+
+/* Dual-band cards: frame blends both band colours (--band2 set inline by JS) */
+.card.dual {
+  --band2: var(--violet);
+  background:
+    linear-gradient(90deg, var(--band), var(--band2)) top / 100% 3px no-repeat,
+    repeating-linear-gradient(45deg, rgba(233, 228, 216, 0.016) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(233, 228, 216, 0.016) 0 1px, transparent 1px 9px),
+    linear-gradient(172deg, var(--band-soft), rgba(10, 14, 28, 0.3) 42%, rgba(5, 6, 10, 0.55)) padding-box,
+    linear-gradient(150deg,
+      color-mix(in srgb, var(--band) 70%, #2a3350),
+      color-mix(in srgb, var(--band2) 70%, #2a3350)) border-box;
+  border: 1px solid transparent;
+}
+
+/* ---- Rarity frames: each tier unmistakable at a glance ---- */
+.card.rarity-common    { --rarity: #93a0b8; }
+.card.rarity-uncommon  { --rarity: #7fc4b4; }
+.card.rarity-uncommon::after { border-color: rgba(127, 196, 180, 0.45); }
+.card.rarity-rare      { --rarity: #b3a3d9; }
+.card.rarity-rare::after {
+  border-color: rgba(179, 163, 217, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(5, 6, 10, 0.65), inset 0 0 18px rgba(138, 122, 184, 0.14);
+}
+.card.rarity-legendary {
+  --rarity: var(--gold-bright);
+  border-color: rgba(176, 141, 87, 0.85);
+  background:
+    linear-gradient(90deg, transparent, var(--gold) 16%, var(--gold-bright) 50%, var(--gold) 84%, transparent)
+      top / 100% 3px no-repeat,
+    repeating-linear-gradient(45deg, rgba(216, 186, 130, 0.03) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(-45deg, rgba(216, 186, 130, 0.03) 0 1px, transparent 1px 9px),
+    radial-gradient(120% 60% at 50% 0%, rgba(176, 141, 87, 0.16), transparent 62%),
+    linear-gradient(172deg, var(--band-soft), rgba(12, 12, 20, 0.3) 40%, rgba(5, 6, 10, 0.55)),
+    linear-gradient(180deg, #191a2c, #0b0d1a 58%, #06070e);
+  box-shadow:
+    0 0 0 1px rgba(5, 6, 10, 0.95),
+    0 0 0 2px rgba(176, 141, 87, 0.35),
+    0 18px 38px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(216, 186, 130, 0.22),
+    inset 0 0 34px rgba(0, 0, 0, 0.5);
+}
+.card.rarity-legendary::after {
+  inset: 5px;
+  border: 1px solid rgba(216, 186, 130, 0.75);
+  box-shadow: inset 0 0 0 3px rgba(5, 6, 10, 0.55), inset 0 0 0 4px rgba(176, 141, 87, 0.4),
+    inset 0 0 22px rgba(176, 141, 87, 0.12);
+}
+.card.rarity-legendary::before {
+  background: linear-gradient(112deg, transparent 30%, rgba(216, 186, 130, 0.13) 48%, transparent 64%);
+  background-size: 280% 100%;
+  background-position: 130% 0;
+}
+.card.rarity-legendary:hover::before { background-position: -70% 0; }
+
+/* Category accents: a whisper of tint, rarity/band stay dominant */
+.card.cat-attack       { --cat-tint: rgba(193, 75, 90, 0.05); }
+.card.cat-defense      { --cat-tint: rgba(85, 191, 166, 0.05); }
+.card.cat-manipulation { --cat-tint: rgba(111, 185, 201, 0.05); }
+.card.cat-echo         { --cat-tint: rgba(138, 122, 184, 0.06); }
+.card.cat-corruption   { --cat-tint: rgba(120, 40, 60, 0.10); }
+.card.cat-legendary    { --cat-tint: rgba(176, 141, 87, 0.06); }
+.card.cat-curse { --band: #777d94; --band-soft: rgba(119, 125, 148, 0.16); filter: saturate(0.5); }
+.card.cat-curse::after { border-style: dashed; border-color: rgba(119, 125, 148, 0.45); }
+
+/* Size variants */
+.card-lg { --cw: 176px; font-size: 14.5px; }
+.card-md { --cw: 152px; font-size: 13px; }
+.card-sm { --cw: 128px; font-size: 11.5px; }
+.card-xs { --cw: 104px; font-size: 10px; }
+
+/* ---------- Card interior ---------- */
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  min-height: 2.5em;
+  position: relative;
+  z-index: 2;
+}
+
+/* Cost: a small machined dial — dark face, band ring, tick marks */
+.card-cost {
+  flex: 0 0 auto;
+  width: 2.1em;
+  height: 2.1em;
+  margin: -0.12em 0 0 -0.12em;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 1.12em;
+  color: #f4efe2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  background:
+    repeating-conic-gradient(from -90deg, rgba(233, 228, 216, 0.5) 0deg 1.5deg, transparent 1.5deg 30deg),
+    radial-gradient(circle at 50% 42%, var(--band-deep) 0 58%, #070a14 78%);
+  border: 1.5px solid var(--band);
+  box-shadow:
+    0 0 0 3px rgba(5, 6, 10, 0.9),
+    0 0 0 4px color-mix(in srgb, var(--band) 45%, transparent),
+    0 8px 18px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(233, 228, 216, 0.18);
+  z-index: 2;
+}
+.card-cost.cost-unaffordable {
+  border-color: var(--crimson);
+  color: #f2d7d4;
+  background:
+    repeating-conic-gradient(from -90deg, rgba(233, 228, 216, 0.4) 0deg 1.5deg, transparent 1.5deg 30deg),
+    radial-gradient(circle at 50% 42%, #33161d 0 58%, #12060a 78%);
+  box-shadow: 0 0 0 3px rgba(5, 6, 10, 0.9), 0 0 0 4px rgba(193, 75, 90, 0.5),
+    0 8px 18px rgba(0, 0, 0, 0.6);
+}
+
+.card-name {
+  flex: 1;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.98em;
+  line-height: 1.16;
+  letter-spacing: 0.015em;
+  color: #f4efe2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+  padding-top: 0.14em;
+}
+.card-upgraded .card-name { color: var(--gold-bright); }
+.card-upgraded::after { border-color: rgba(216, 186, 130, 0.55); }
+
+/* Band tags: etched readout labels with a signal tick */
+.card-band-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  margin: 0.34em 0 0.44em;
+  position: relative;
+  z-index: 2;
+}
+.band-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  padding: 0.2em 0.6em 0.2em 0.72em;
+  border-radius: 2px;
+  border: 1px solid;
+  text-transform: uppercase;
+  background: rgba(5, 6, 10, 0.78);
+  box-shadow: inset 0 1px 0 rgba(233, 228, 216, 0.06);
+}
+.bt-low  { color: #8fd4c2; border-color: rgba(85, 191, 166, 0.65); }
+.bt-mid  { color: #a8d2dc; border-color: rgba(111, 185, 201, 0.65); }
+.bt-high { color: #dda9bf; border-color: rgba(192, 106, 138, 0.65); }
+.band-tag-arrow { color: var(--gold); font-size: 0.78em; align-self: center; }
+
+/* Art window: cinematic, letterboxed by vignette, art desaturated a touch */
+.card-art {
+  position: relative;
+  flex: 0 0 30%;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(233, 228, 216, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(5, 6, 10, 0.7), inset 0 -18px 26px rgba(0, 0, 0, 0.55);
+  background:
+    radial-gradient(120% 130% at 50% 0%, var(--band-soft), transparent 65%),
+    linear-gradient(180deg, #10162c, #05060a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42), transparent 22%, transparent 74%, rgba(0, 0, 0, 0.55)),
+    radial-gradient(115% 100% at 50% 45%, transparent 58%, rgba(0, 0, 0, 0.5));
+}
+.card-art svg { width: 100%; height: 100%; display: block; filter: saturate(0.92) contrast(1.08) brightness(1.08); }
+.card-art .art-fallback {
+  font-size: 2.6em;
+  color: var(--band);
+  opacity: 0.85;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em;
+  margin: 0.48em 0 0.32em;
+  padding-bottom: 0.34em;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 2;
+}
+.card-cat { color: var(--ink-dim); }
+.card-rarity { color: var(--rarity); font-weight: 700; }
+.card-rarity::before { content: "◆ "; font-size: 0.8em; }
+.rarity-uncommon .card-rarity::before { content: "◆◆ "; }
+.rarity-rare .card-rarity::before { content: "◆◆◆ "; }
+.rarity-legendary .card-rarity::before { content: "✦ ◆◆◆ "; }
+
+/* Rules text on a smoked inset plate — maximum legibility */
+.card-text {
+  flex: 1;
+  font-size: 0.86em;
+  line-height: 1.38;
+  color: #e3ded2;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+  padding: 0.42em 0.5em;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(233, 228, 216, 0.045), rgba(5, 6, 10, 0.42));
+  box-shadow: inset 0 1px 0 rgba(233, 228, 216, 0.05), inset 0 0 18px rgba(0, 0, 0, 0.35);
+}
+.card-text b, .card-text strong { color: #ffffff; }
+.card-text .kw { color: #a8d2dc; font-weight: 700; }
+
+.card-keywords {
+  display: flex;
+  gap: 0.35em;
+  flex-wrap: wrap;
+  margin-top: 0.38em;
+  position: relative;
+  z-index: 2;
+}
+.card-keyword {
+  font-family: var(--font-mono);
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.16em 0.55em;
+  border-radius: 2px;
+  border: 1px dashed rgba(174, 182, 198, 0.45);
+  color: var(--ink-dim);
+  background: rgba(5, 6, 10, 0.6);
+}
+.card-keyword.kw-exhaust { color: #d9a86c; border-color: rgba(217, 168, 108, 0.55); }
+.card-keyword.kw-attuned {
+  color: #f4efe2;
+  background: color-mix(in srgb, var(--band) 34%, #0a0e1c);
+  border: 1px solid var(--band);
+}
+
+.card-hotkey {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  z-index: 3;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid rgba(174, 182, 198, 0.45);
+  border-bottom-width: 2px;
+  background: linear-gradient(180deg, #171e34, #070a14);
+  color: var(--ink-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.card-price {
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 3px 13px;
+  border-radius: 3px;
+  border: 1px solid rgba(176, 141, 87, 0.75);
+  background: linear-gradient(180deg, #2a2113, #120d05);
+  color: var(--gold-bright);
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(233, 228, 216, 0.1);
+  pointer-events: none;
+}
+.card-price.price-unaffordable { color: #e09aa4; border-color: rgba(193, 75, 90, 0.65); }
+
+/* ---------- Card states ---------- */
+
+/* Attuned to the active frequency: a steady lit frame, slow breath */
+.card-attuned {
+  border-color: var(--band);
+  box-shadow:
+    0 0 0 1px rgba(5, 6, 10, 0.95),
+    0 0 0 2px color-mix(in srgb, var(--band) 55%, transparent),
+    0 18px 38px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(233, 228, 216, 0.1),
+    inset 0 0 30px var(--band-soft);
+  animation: attuned-pulse 2.8s ease-in-out infinite;
+}
+@keyframes attuned-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(5,6,10,0.95), 0 0 0 2px color-mix(in srgb, var(--band) 38%, transparent), 0 18px 38px rgba(0,0,0,0.72), inset 0 0 24px var(--band-soft); }
+  50% { box-shadow: 0 0 0 1px rgba(5,6,10,0.95), 0 0 0 2px color-mix(in srgb, var(--band) 72%, transparent), 0 18px 38px rgba(0,0,0,0.72), inset 0 0 38px var(--band-soft); }
+}
+
+/* Not enough energy / not playable right now — dimmed, still readable */
+.card-disabled {
+  filter: grayscale(0.62) brightness(0.66);
+  cursor: not-allowed;
+}
+.card-disabled:hover { transform: none !important; }
+
+/* Chosen for targeting / reward pick / upgrade pick */
+.card-selected {
+  transform: translateY(-32px) scale(1.12) rotate(0deg) !important;
+  border-color: var(--gold-bright);
+  box-shadow:
+    0 0 0 1px rgba(5, 6, 10, 0.95),
+    0 0 0 2px rgba(216, 186, 130, 0.85),
+    0 26px 52px rgba(0, 0, 0, 0.78),
+    inset 0 0 30px var(--band-soft);
+  z-index: 40 !important;
+}
+.card:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 3px; }
+
+.card-sold { filter: grayscale(0.9) brightness(0.5); cursor: not-allowed; }
+.card-sold .card-price { color: var(--ink-faint); border-color: rgba(130, 141, 163, 0.55); }
+
+/* Deal-in and play-out animations (transforms layered over fan vars) */
+.card-deal-in { animation: card-deal-in 0.48s cubic-bezier(0.2, 1.1, 0.35, 1) both; }
+@keyframes card-deal-in {
+  from { opacity: 0; transform: translateY(64px) rotate(var(--rot, 0deg)) scale(0.84); }
+  to { opacity: 1; transform: translateY(var(--lift, 0px)) rotate(var(--rot, 0deg)) scale(1); }
+}
+
+.card-playing {
+  animation: card-play-out 0.44s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  pointer-events: none;
+  z-index: 60 !important;
+}
+@keyframes card-play-out {
+  0% { transform: translateY(-28px) scale(1.1) rotate(0deg); opacity: 1; }
+  55% { transform: translateY(-146px) scale(1.16) rotate(-1.5deg); opacity: 1; filter: brightness(1.28); }
+  100% { transform: translateY(-204px) scale(0.58) rotate(3deg); opacity: 0; filter: brightness(1.5); }
+}
+
+.card-draw-fly { animation: card-draw-fly 0.52s ease both; }
+@keyframes card-draw-fly {
+  from { opacity: 0; transform: translate(-150px, 28px) rotate(-12deg) scale(0.72); }
+  to { opacity: 1; transform: translateY(var(--lift, 0px)) rotate(var(--rot, 0deg)) scale(1); }
+}
+
+/* ---------- Hand fan ---------- */
+
+.hand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 12px;
+  pointer-events: none;
+}
+.hand .card {
+  pointer-events: auto;
+  margin: 0 -25px;
+  transform: translateY(var(--lift, 0px)) rotate(var(--rot, 0deg));
+  transform-origin: 50% 130%;
+  z-index: var(--z, 1);
+}
+.hand .card:hover:not(.card-disabled):not(.card-selected) {
+  transform: translateY(-48px) rotate(0deg) scale(1.15);
+  z-index: 50;
+  border-color: var(--band);
+  box-shadow:
+    0 0 0 1px rgba(5, 6, 10, 0.95),
+    0 0 0 2px color-mix(in srgb, var(--band) 45%, transparent),
+    0 30px 56px rgba(0, 0, 0, 0.82),
+    inset 0 0 26px rgba(0, 0, 0, 0.4);
+}
+.hand.hand-locked .card { pointer-events: none; }
+.hand.hand-many .card { margin: 0 -34px; }
+
+/* ---------- Choice rows & deck grid ---------- */
+
+.choice-row {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  padding: 20px 8px 28px;
+}
+.choice-row .card:hover:not(.card-disabled):not(.card-sold) {
+  transform: translateY(-12px) scale(1.05);
+  border-color: var(--band);
+  box-shadow:
+    0 0 0 1px rgba(5, 6, 10, 0.95),
+    0 0 0 2px color-mix(in srgb, var(--band) 40%, transparent),
+    0 30px 56px rgba(0, 0, 0, 0.8);
+  z-index: 5;
+}
+
+.deck-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: center;
+  padding: 16px 6px 22px;
+  overflow-y: auto;
+}
+.deck-grid .card:hover:not(.card-disabled) {
+  transform: translateY(-7px) scale(1.04);
+  z-index: 5;
+  box-shadow: 0 0 0 1px rgba(5,6,10,0.95), 0 26px 48px rgba(0,0,0,0.78);
+}
+.deck-grid .card.card-pickable { outline: 1px dashed rgba(176, 141, 87, 0.45); outline-offset: 3px; }
+.deck-grid .card.card-pickable:hover { outline-color: var(--gold-bright); }
+
+@media (max-width: 1400px) {
+  .hand .card { --cw: 138px; font-size: 12px; margin: 0 -20px; }
+  .hand.hand-many .card { margin: 0 -30px; }
+}
+@media (max-width: 1100px) {
+  .card { --cw: 132px; font-size: 11.5px; }
+  .card-lg { --cw: 150px; font-size: 12.5px; }
+  .hand .card { margin: 0 -24px; }
+}
+@media (min-width: 1700px) {
+  .card { --cw: 168px; font-size: 14px; }
+  .card-lg { --cw: 196px; font-size: 15.5px; }
+  .hand .card { margin: 0 -13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-attuned { animation: none; }
+  .card::before { transition: none; }
+}
